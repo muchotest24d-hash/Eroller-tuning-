@@ -1,0 +1,125 @@
+<!-- index.html - Harmloser E‑Roller Tuning Prank -->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>E‑Roller Tuning Prank</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Inter, Roboto, sans-serif; background:#0f1724; color:#e6eef8; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }
+    .card { background:linear-gradient(180deg,#111827,#0b1220); padding:24px; border-radius:12px; width:360px; box-shadow:0 10px 30px rgba(2,6,23,0.6); }
+    h1 { margin:0 0 12px 0; font-size:18px; }
+    label { display:block; margin-top:10px; font-size:13px; color:#9fb0cc; }
+    input[type="text"], select { width:100%; padding:8px 10px; margin-top:6px; border-radius:8px; border:1px solid #1f2937; background:#071025; color:#e6eef8; }
+    button { margin-top:14px; width:100%; padding:10px; border-radius:8px; background:#0ea5a6; border:0; color:#012; font-weight:600; cursor:pointer; }
+    .notice { margin-top:10px; font-size:12px; color:#fca5a5; }
+    .fake-panel { margin-top:16px; text-align:center; padding:14px; background:linear-gradient(180deg,#041028,#062032); border-radius:10px; border:1px solid rgba(255,255,255,0.03); }
+    .speed { font-size:48px; font-weight:700; color:#7ee3b5; letter-spacing:1px; }
+    .unit { font-size:14px; color:#9fb0cc; margin-left:6px; }
+    .small { font-size:12px; color:#9fb0cc; margin-top:8px; }
+    .controls { display:flex; gap:8px; margin-top:10px; }
+    .btn-ghost { flex:1; background:transparent; border:1px solid #1f2937; color:#9fb0cc; padding:8px; border-radius:8px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>E‑Roller Tuning — Harmloser Prank</h1>
+
+    <label for="speedSelect">Wähle gewünschte km/h (Anzeige)</label>
+    <select id="speedSelect">
+      <option value="10">10 km/h</option>
+      <option value="15">15 km/h</option>
+      <option value="20" selected>20 km/h</option>
+      <option value="25">25 km/h</option>
+      <option value="30">30 km/h</option>
+      <option value="35">35 km/h</option>
+    </select>
+
+    <label for="userId">Gib eine ID ein (z. B. Fahrer‑ID)</label>
+    <input id="userId" type="text" placeholder="z.B. ABC123" />
+
+    <button id="confirmBtn">Bestätigen</button>
+    <div class="notice">Hinweis: Dies ist nur ein harmloser Prank. Es verändert keine Firmware oder echte Einstellungen.</div>
+
+    <div id="panel" class="fake-panel" style="display:none;">
+      <div style="display:flex; align-items:baseline; justify-content:center;">
+        <div id="speedValue" class="speed">0</div><div class="unit">km/h</div>
+      </div>
+      <div class="small" id="idLabel">ID: —</div>
+
+      <div class="controls">
+        <button id="applyPrank" class="btn-ghost">Prank starten</button>
+        <button id="stopBtn" class="btn-ghost">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Harmloser UI‑Prank: simuliert eine Anzeige
+    const confirmBtn = document.getElementById('confirmBtn');
+    const panel = document.getElementById('panel');
+    const speedValue = document.getElementById('speedValue');
+    const idLabel = document.getElementById('idLabel');
+    const applyPrank = document.getElementById('applyPrank');
+    const stopBtn = document.getElementById('stopBtn');
+    const userId = document.getElementById('userId');
+    const speedSelect = document.getElementById('speedSelect');
+
+    let animTimer = null;
+
+    confirmBtn.addEventListener('click', () => {
+      const id = userId.value.trim();
+      if (!id) {
+        alert('Bitte zuerst eine ID eingeben.');
+        return;
+      }
+      panel.style.display = 'block';
+      idLabel.textContent = 'ID: ' + id;
+      // Setze Anzeige auf 0 bis Prank gestartet wird
+      speedValue.textContent = '0';
+    });
+
+    applyPrank.addEventListener('click', () => {
+      const target = Number(speedSelect.value) || 20;
+      startFakeRamp(target);
+    });
+
+    stopBtn.addEventListener('click', () => {
+      stopFakeRamp();
+      speedValue.textContent = '0';
+      panel.style.display = 'none';
+      userId.value = '';
+    });
+
+    function startFakeRamp(target) {
+      stopFakeRamp();
+      let current = 0;
+      const step = Math.max(1, Math.round(target / 12));
+      animTimer = setInterval(() => {
+        if (current >= target) {
+          current = target;
+          speedValue.textContent = current;
+          clearInterval(animTimer);
+          animTimer = null;
+          return;
+        }
+        current += step;
+        if (current > target) current = target;
+        speedValue.textContent = current;
+      }, 120); // Geschwindigkeit der Animation
+    }
+
+    function stopFakeRamp() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
+    }
+
+    // Keyboard: Enter bestätigt ID
+    userId.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmBtn.click();
+    });
+  </script>
+</body>
+</html>
